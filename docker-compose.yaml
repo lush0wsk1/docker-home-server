@@ -1,0 +1,187 @@
+---
+version: "3.1"
+services:
+  #sonarr:
+  #  image: lscr.io/linuxserver/sonarr:latest
+  #  container_name: sonarr
+  #  environment:
+  #    - PUID=13001
+  #    - PGID=13000
+  #    - UMASK=002
+  #    - TZ=America/Santiago
+  #  volumes:
+  #    - /mnt/usb_disk/Docker/sonarr-config:/config
+  #    - /mnt/usb_disk/data:/data
+  #  ports:
+  #    - "8989:8989"
+  #  restart: unless-stopped
+  #radarr:
+  #  image: lscr.io/linuxserver/radarr:latest
+  #  container_name: radarr
+  #  environment:
+  #    - PUID=13002
+  #    - PGID=13000
+  #    - UMASK=002
+  #    - TZ=Europe/Amsterdam
+  #  volumes:
+  #    - /mnt/usb_disk/Docker/radarr-config:/config
+  #    - /mnt/usb_disk/data:/data
+  #  ports:
+  #    - "7878:7878"
+  #  restart: unless-stopped
+  #prowlarr:
+  #  image: lscr.io/linuxserver/prowlarr:develop
+  #  container_name: prowlarr
+  #  environment:
+  #    - PUID=13006
+  #    - PGID=13000
+  #    - UMASK=002
+  #    - TZ=America/Santiago
+  #  volumes:
+  #    - /mnt/usb_disk/Docker/prowlarr-config:/config
+  #  ports:
+  #    - "9696:9696"
+  #  restart: unless-stopped
+  #bazarr:
+  #  container_name: bazarr
+  #  image: cr.hotio.dev/hotio/bazarr:latest
+  #  restart: always
+  #  logging:
+  #    driver: json-file
+  #  ports:
+  #    - 6767:6767
+  #  environment:
+  #    - PUID=1000
+  #    - PGID=1000
+  #    - TZ=America/Santiago
+  #  volumes:
+  #    - /etc/localtime:/etc/localtime:ro
+  #    - /mnt/usb_disk/Docker/bazarr-config:/config
+  #    - /mnt/usb_disk/data/media:/data/media
+  #jellyfin:
+  #  image: lscr.io/linuxserver/jellyfin:latest
+  #  container_name: jellyfin
+  #  environment:
+  #    - PUID=${UID}
+  #    - PGID=13000
+  #    - UMASK=002
+  #    - TZ=Europe/Amsterdam
+  #  volumes:
+  #    - /mnt/usbdisk/Docker/jellyfin-config:/config
+  #    - /mnt/usbdisk/data:/data
+  #    - /mnt/usbdisk/Multimedia/Musica:/music
+  #  ports:
+  #    - "8096:8096"
+  #  restart: always
+   transmission:
+    image: ${TRANSMISSION_IMAGE}
+    ports:
+      - ${TRANSMISSION_WEB_PORT}:9091
+      - ${TRANSMISSION_PEER_PORT}:51413
+      - ${TRANSMISSION_PEER_PORT}:51413/udp
+      - ${TRANSMISSION_DHT_PORT}:65200
+      - ${TRANSMISSION_DHT_PORT}:65200/udp
+    volumes:
+      - ${HOST_DATA_ROOT}/data:/data
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - USERNAME=${TRANSMISSION_USERNAME}
+      - PASSWORD=${TRANSMISSION_PASSWORD}
+    restart: always
+  #samba:
+  #  container_name: samba
+  #  hostname: samba
+  #  image: sixeyed/samba
+  #  volumes:
+  #    - /mnt/usb_disk:/usb_disk
+  #  ports:
+  #    - 139:139
+  #    - 445:445
+  #    - 137:137/udp
+  #    - 138:138/udp
+  #  command: samba.sh -s "usb_disk;/usb_disk;yes;no;yes;all"
+  #  mem_limit: 1g
+  #  restart: always
+   navidrome:
+    image: ${NAVIDROME_IMAGE}
+    user: 1000:1000
+    ports:
+      - "${NAVIDROME_PORT}:4533"
+    restart: always
+    environment:
+      ND_SCANSCHEDULE: ${ND_SCANSCHEDULE}
+      ND_LOGLEVEL: ${ND_LOGLEVEL}
+      ND_SESSIONTIMEOUT: ${ND_SESSIONTIMEOUT}
+      ND_BASEURL: "${ND_BASEURL}"
+    volumes:
+      - "${NAVIDROME_DATA}:/data"
+      - "${MUSIC_PATH}:/music:ro"
+  #immich-server:
+  #  container_name: immich_server
+  #  image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    # extends:
+    #   file: hwaccel.transcoding.yml
+    #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
+  #  volumes:
+  #    - ${UPLOAD_LOCATION}:/usr/src/app/upload
+  #    - /etc/localtime:/etc/localtime:ro
+  #    - /mnt/usb_disk/respaldo_google_fotos:/mnt/usb_disk/respaldo_google_fotos:ro
+  #  env_file:
+  #    - .env
+  #  ports:
+  #    - 2283:3001
+  #  depends_on:
+  #    - redis
+  #    - database
+  #  restart: always
+  #immich-machine-learning:
+  #  container_name: immich_machine_learning
+    # For hardware acceleration, add one of -[armnn, cuda, openvino] to the image tag.
+    # Example tag: ${IMMICH_VERSION:-release}-cuda
+  #  image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    # extends: # uncomment this section for hardware acceleration - see https://immich.app/docs/features/ml-hardware-acceleration
+    #   file: hwaccel.ml.yml
+    #   service: cpu # set to one of [armnn, cuda, openvino, openvino-wsl] for accelerated inference - use the `-wsl` version for WSL2 where applicable
+  #  volumes:
+  #    - model-cache:/cache
+  #  env_file:
+  #    - .env
+  #  restart: always
+  #redis:
+  #  container_name: immich_redis
+  #  image: docker.io/redis:6.2-alpine@sha256:328fe6a5822256d065debb36617a8169dbfbd77b797c525288e465f56c1d392b
+  #  healthcheck:
+  #    test: redis-cli ping || exit 1
+  #  restart: always
+  #database:
+  #  container_name: immich_postgres
+  #  image: docker.io/tensorchord/pgvecto-rs:pg14-v0.2.0@sha256:90724186f0a3517cf6914295b5ab410db9ce23190a2d9d0b9dd6463e3fa298f0
+  #  environment:
+  #    POSTGRES_PASSWORD: ${DB_PASSWORD}
+  #    POSTGRES_USER: ${DB_USERNAME}
+  #    POSTGRES_DB: ${DB_DATABASE_NAME}
+  #    POSTGRES_INITDB_ARGS: '--data-checksums'
+  #  volumes:
+  #    - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
+  #  healthcheck:
+  #    test: pg_isready --dbname='${DB_DATABASE_NAME}' --username='${DB_USERNAME}' || exit 1; Chksum="$$(psql --dbname='${DB_DATABASE_NAME}' --username='${DB_USERNAME}' --tuples-only --no-align --command='SELECT COALESCE(SUM(checksum_failures), 0) FROM pg_stat_database')"; echo "checksum failure count is $$Chksum"; [ "$$Chksum" = '0' ] || exit 1
+  #    interval: 5m
+      #start_interval: 30s
+  #    start_period: 5m
+  #  command: ["postgres", "-c" ,"shared_preload_libraries=vectors.so", "-c", 'search_path="$$user", public, vectors', "-c", "logging_collector=on", "-c", "max_wal_size=2GB", "-c", "shared_buffers=512MB", "-c", "wal_compression=on"]
+  #  restart: always
+#  slskd:
+#    image: slskd/slskd
+#    container_name: slskd
+#    ports:
+#      - "5030:5030"
+#      - "5031:5031"
+#      - "50300:50300"
+#    environment:
+#      - SLSKD_REMOTE_CONFIGURATION=true
+#    volumes:
+#      - /mnt/usb_disk/data/slskd:/app
+#      - /mnt/usb_disk/Multimedia/Musica/FLAC:/music
+#    restart: always
+volumes:
+  model-cache:
