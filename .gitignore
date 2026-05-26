@@ -1,2 +1,3 @@
 .env
 ssh_key_pub.txt
+.DS_Store

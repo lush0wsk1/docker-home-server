@@ -46,6 +46,21 @@ services:
     shm_size: ${DB_SHM_SIZE}
     restart: always
 
+  immich-go-cron:
+    container_name: immich_go_cron
+    build: ./immich/immich-go-cron
+    volumes:
+      - ${TAKEOUT_SOURCE}:/import:ro
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - IMMICH_SERVER=http://immich-server:2283
+      - IMMICH_API_KEY=${IMMICH_API_KEY}
+      - IMPORT_SOURCE=/import
+      - CRON_SCHEDULE=* * * * *
+    depends_on:
+      - immich-server
+    restart: always
+
 volumes:
   model-cache:
   db-data:
