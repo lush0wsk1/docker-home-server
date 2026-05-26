@@ -29,10 +29,12 @@ nano .env
 
 | Variable | Description |
 |---|---|
-| `TRANSMISSION_USERNAME` | Web UI username |
-| `TRANSMISSION_PASSWORD` | Web UI password |
-| `DB_PASSWORD` | PostgreSQL password for Immich |
-| `HOST_DATA_ROOT` | Root path for data volumes |
+| `TRANSMISSION_USERNAME` | Transmission Web UI username |
+| `TRANSMISSION_PASSWORD` | Transmission Web UI password |
+| `IMMICH_DB_PASSWORD` | PostgreSQL password for Immich |
+| `TRANSMISSION_DATA_ROOT` | Root path for Transmission data volumes |
+| `IMMICH_API_KEY` | Immich API key for Google Takeout import (generate via Immich Web UI) |
+| `IMMICH_TAKEOUT_SOURCE` | Path to Google Takeout folder (zip or extracted) for auto-import |
 
 ## Usage
 
@@ -46,6 +48,14 @@ docker compose up -d
 
 ```bash
 docker compose -f docker-compose-immich.yml up -d
+```
+
+This starts Immich server, ML, Redis, and PostgreSQL. It also starts the `immich-go-cron` service, which automatically imports Google Takeout files on a configurable schedule (default: every minute for testing, change `CRON_SCHEDULE` in `docker-compose-immich.yml` to `0 */12 * * *` for production).
+
+### Build and start immich-go-cron separately
+
+```bash
+docker compose -f docker-compose-immich.yml up -d --build immich-go-cron
 ```
 
 ### Stop services
@@ -65,7 +75,29 @@ docker compose logs -f
 | Service | Port | Description |
 |---|---|---|
 | Immich | 2283 | Photo/video backup |
+| Immich-go-cron | — | Cron-based Google Takeout auto-import into Immich |
 | Transmission | 9091 | BitTorrent web UI |
 | Navidrome | 4533 | Music streaming |
 
 Access each service at `http://<server-ip>:<port>` after starting.
+
+## Google Takeout Import
+
+The `immich-go-cron` service periodically scans a Google Takeout folder (zips or extracted) and imports new media into your Immich server, preserving albums, metadata, and dates. Duplicate files are automatically skipped.
+
+### How it works
+
+1. The container runs `immich-go upload from-google-photos` on the configured schedule
+2. It connects to the Immich server via the internal Docker network (`http://immich-server:2283`)
+3. Google Takeout JSON metadata is parsed → albums, dates, descriptions, and people tags are preserved
+4. Already-imported files (matching by hash) are skipped automatically
+5. The cron schedule can be changed via the `CRON_SCHEDULE` env var in `docker-compose-immich.yml`
+
+### Configuration
+
+Set these in `.env`:
+
+| Variable | Description |
+|---|---|
+| `IMMICH_API_KEY` | API key generated from Immich Web UI → Account Settings → API Keys |
+| `IMMICH_TAKEOUT_SOURCE` | Host path to your Google Takeout folder (e.g., `./data/takeout` or `/mnt/usb_disk/takeout`) |
