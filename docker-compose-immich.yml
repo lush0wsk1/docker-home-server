@@ -54,7 +54,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
     environment:
       - IMMICH_SERVER=http://immich-server:2283
-      - IMMICH_API_KEY=${IMMICH_API_KEY}
+      - IMMICH_API_KEYS=${IMMICH_API_KEYS}
       - IMPORT_SOURCE=/import
       - CRON_SCHEDULE=* * * * *
     depends_on:

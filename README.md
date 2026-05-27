@@ -33,7 +33,7 @@ nano .env
 | `TRANSMISSION_PASSWORD` | Transmission Web UI password |
 | `IMMICH_DB_PASSWORD` | PostgreSQL password for Immich |
 | `TRANSMISSION_DATA_ROOT` | Root path for Transmission data volumes |
-| `IMMICH_API_KEY` | Immich API key for Google Takeout import (generate via Immich Web UI) |
+| `IMMICH_API_KEYS` | Comma-separated `api_key:subfolder` entries for Google Takeout import — one per Immich user |
 | `IMMICH_TAKEOUT_SOURCE` | Path to Google Takeout folder (zip or extracted) for auto-import |
 
 ## Usage
@@ -99,5 +99,21 @@ Set these in `.env`:
 
 | Variable | Description |
 |---|---|
-| `IMMICH_API_KEY` | API key generated from Immich Web UI → Account Settings → API Keys |
+| `IMMICH_API_KEYS` | Comma-separated `api_key:subfolder` entries — one per Immich user. See [Multi-User Import](#multi-user-import) below. |
 | `IMMICH_TAKEOUT_SOURCE` | Host path to your Google Takeout folder (e.g., `./data/takeout` or `/mnt/usb_disk/takeout`) |
+
+### Multi-User Import
+
+To import Google Takeout data for multiple Immich users, set `IMMICH_API_KEYS` in `.env` with `api_key:subfolder` entries:
+
+```
+IMMICH_API_KEYS=key_for_user1:lushowski,key_for_user2:another_user
+```
+
+Each entry runs `immich-go` against `$IMMICH_TAKEOUT_SOURCE/<subfolder>`. Organize your takeout data as:
+
+```
+./data/takeout/
+  lushowski/       <-- Google Takeout data for user 1
+  another_user/    <-- Google Takeout data for user 2
+```

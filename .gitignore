@@ -1,3 +1,8 @@
 .env
 ssh_key_pub.txt
 .DS_Store
+data/
+immich/library/
+immich/postgres/
+navidrome/data/
+music/
