@@ -55,7 +55,7 @@ services:
       - IMMICH_SERVER=http://immich-server:2283
       - IMMICH_API_KEYS=${IMMICH_API_KEYS}
       - IMPORT_SOURCE=/import
-      - CRON_SCHEDULE=* * * * *
+      - CRON_SCHEDULE=0 */6 * * *
     depends_on:
       - immich-server
     restart: always
