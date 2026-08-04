@@ -20,12 +20,32 @@ for entry in $IMMICH_API_KEYS; do
     continue
   fi
 
-  /usr/local/bin/immich-go upload from-google-photos \
-    --server="$IMMICH_SERVER" \
-    --api-key="$key" \
-    --include-unmatched \
-    --on-errors=continue \
-    "$IMPORT_SOURCE/$subfolder" 2>&1
+  source_dir="$IMPORT_SOURCE/$subfolder"
+
+  if [ ! -d "$source_dir" ]; then
+    echo "Skipping entry '$entry': subfolder '$subfolder' does not exist under $IMPORT_SOURCE" >&2
+    continue
+  fi
+
+  # Point immich-go directly at the takeout zip archives when present.
+  # Pointing it at the folder makes it treat the folder as an already-extracted
+  # takeout, silently ignoring any *.zip files inside. All takeout parts must be
+  # imported in a single run so JSON metadata spread across parts is matched.
+  if ls "$source_dir"/*.zip >/dev/null 2>&1; then
+    /usr/local/bin/immich-go upload from-google-photos \
+      --server="$IMMICH_SERVER" \
+      --api-key="$key" \
+      --include-unmatched \
+      --on-errors=continue \
+      "$source_dir"/*.zip 2>&1
+  else
+    /usr/local/bin/immich-go upload from-google-photos \
+      --server="$IMMICH_SERVER" \
+      --api-key="$key" \
+      --include-unmatched \
+      --on-errors=continue \
+      "$source_dir" 2>&1
+  fi
 done
 IFS="$OLD_IFS"
 SCRIPT

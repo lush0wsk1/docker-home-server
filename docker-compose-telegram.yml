@@ -1,0 +1,18 @@
+name: telegram
+
+services:
+  telegram-uploader:
+    container_name: telegram_uploader
+    build: ./telegram/telegram-uploader
+    volumes:
+      - ${TELEGRAM_UPLOAD_SOURCE}:/upload
+      - ${TELEGRAM_SESSION_DIR}:/data
+    environment:
+      - API_ID=${TELEGRAM_API_ID}
+      - API_HASH=${TELEGRAM_API_HASH}
+      - CHAT_ID=${TELEGRAM_CHAT_ID}
+      - SESSION_NAME=${TELEGRAM_SESSION_NAME:-telegram_uploader}
+      - CRON_SCHEDULE=${TELEGRAM_CRON_SCHEDULE:-0 */6 * * *}
+      - UPLOAD_DIR=/upload
+      - UPLOADED_DIR=/upload/uploaded
+    restart: always

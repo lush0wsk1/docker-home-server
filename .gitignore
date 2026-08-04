@@ -6,3 +6,6 @@ immich/library/
 immich/postgres/
 navidrome/data/
 music/
+telegram/session/
+immich/*.dump
+telegram/telegram-uploader/__pycache__/
